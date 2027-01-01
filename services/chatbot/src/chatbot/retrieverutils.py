@@ -75,9 +75,13 @@ def add_to_chroma_collection(
     return res
 
 
-def get_retriever_tool(api_key):
+def get_retriever_tool(api_key, session_id):
+    if not session_id:
+        raise ValueError("A session ID is required for chat retrieval")
     vectorstore = get_chroma_vectorstore(api_key)
-    retriever = vectorstore.as_retriever()
+    retriever = vectorstore.as_retriever(
+        search_kwargs={"filter": {"session_id": session_id}}
+    )
     retriever_tool = create_retriever_tool(
         retriever,
         name="chat_rag",
